@@ -7,43 +7,88 @@
 <meta name="description" content="Who pays for political advertising in the Netherlands? Search and filter declarations from politiekereclame.nl, Ster and DPG Media.">
 <meta property="og:title" content="Political Ad Spend Tracker">
 <meta property="og:description" content="Who pays for political advertising in the Netherlands? Declarations from politiekereclame.nl, Ster and DPG Media.">
-<meta name="theme-color" content="#1c2b4a">
+<meta name="theme-color" content="#1a1a1a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect y='4' width='24' height='5.4' fill='%23ae1c28'/><rect y='9.4' width='24' height='5.3' fill='%23fff'/><rect y='14.7' width='24' height='5.3' fill='%2321468b'/></svg>">
-<link rel="preload" href="fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#filters">Skip to the filters</a>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-binoculars" viewBox="0 0 256 256"><path fill="currentColor" d="M233 147.24L191.43 52.6a6 6 0 0 0-1.25-1.83a30 30 0 0 0-42.42 0A6 6 0 0 0 146 55v27h-36V55a6 6 0 0 0-1.76-4.25a30 30 0 0 0-42.42 0a6 6 0 0 0-1.25 1.83L23 147.24A46 46 0 1 0 110 168V94h36v74a46 46 0 1 0 87-20.76M64 202a34 34 0 1 1 34-34a34 34 0 0 1-34 34m0-80a45.8 45.8 0 0 0-18.55 3.92l29.61-67.38A18 18 0 0 1 98 57.71V137a45.9 45.9 0 0 0-34-15m94-64.28a18 18 0 0 1 22.94.83l29.61 67.37A45.9 45.9 0 0 0 158 137ZM192 202a34 34 0 1 1 34-34a34 34 0 0 1-34 34"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path fill="currentColor" d="M8.1 21.213q-1.825-.788-3.175-2.138T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22t-3.9-.788m9.575-3.537Q20 15.35 20 12t-2.325-5.675T12 4T6.325 6.325T4 12t2.325 5.675T12 20t5.675-2.325M7.75 16.25Q6 14.5 6 12t1.75-4.25T12 6t4.25 1.75T18 12t-1.75 4.25T12 18t-4.25-1.75m7.075-1.425Q16 13.65 16 12t-1.175-2.825T12 8T9.175 9.175T8 12t1.175 2.825T12 16t2.825-1.175m-4.237-1.412Q10 12.825 10 12t.588-1.412T12 10t1.413.588T14 12t-.587 1.413T12 14t-1.412-.587"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><path fill="currentColor" d="M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2z"/></symbol><symbol id="i-pie" viewBox="0 0 256 256"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m71.87 53.27L136 114.14V40.37a88 88 0 0 1 63.87 36.9M120 40.37v83l-71.89 41.5A88 88 0 0 1 120 40.37M128 216a88 88 0 0 1-71.87-37.27l151.76-87.61A88 88 0 0 1 128 216"/></symbol><symbol id="i-bar" viewBox="0 0 256 256"><path fill="currentColor" d="M224 200h-8V40a8 8 0 0 0-8-8h-56a8 8 0 0 0-8 8v40H96a8 8 0 0 0-8 8v40H48a8 8 0 0 0-8 8v64h-8a8 8 0 0 0 0 16h192a8 8 0 0 0 0-16M160 48h40v152h-40Zm-56 48h40v104h-40Zm-48 48h32v56H56Z"/></symbol><symbol id="i-line" viewBox="0 0 256 256"><path fill="currentColor" d="M232 208a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8V48a8 8 0 0 1 16 0v94.37L90.73 98a8 8 0 0 1 10.07-.38l58.81 44.11L218.73 90a8 8 0 1 1 10.54 12l-64 56a8 8 0 0 1-10.07.38l-58.81-44.09L40 163.63V200h184a8 8 0 0 1 8 8"/></symbol><symbol id="i-barfill" viewBox="0 0 256 256"><path fill="currentColor" d="M232 208a8 8 0 0 1-8 8H32a8 8 0 0 1 0-16h8v-64a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v64h16V88a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v112h16V40a8 8 0 0 1 8-8h40a8 8 0 0 1 8 8v160h8a8 8 0 0 1 8 8"/></symbol><symbol id="i-play" viewBox="0 0 256 256"><path fill="currentColor" d="M168 224a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8m64-160v112a24 24 0 0 1-24 24H48a24 24 0 0 1-24-24V64a24 24 0 0 1 24-24h160a24 24 0 0 1 24 24m-68 56a8 8 0 0 0-3.41-6.55l-40-28A8 8 0 0 0 108 92v56a8 8 0 0 0 12.59 6.55l40-28A8 8 0 0 0 164 120"/></symbol></svg>
 <header class="bar">
-  <div class="wrap bar-in">
-    <a class="brand" href="./">
-      <svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect width="24" height="5.4" fill="#c8303c"/><rect y="5.4" width="24" height="5.3" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#3a63b5"/></svg>
-      Political Ad Spend Tracker
-    </a>
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ic" viewBox="0 0 36 36" aria-hidden="true"><path fill="#eee" d="M0 14h36v8H0z"/><path fill="#ae1f28" d="M32 5H4a4 4 0 0 0-4 4v5h36V9a4 4 0 0 0-4-4"/><path fill="#20478b" d="M4 31h28a4 4 0 0 0 4-4v-5H0v5a4 4 0 0 0 4 4"/></svg> Political Ad Spend Tracker</a>
     <nav aria-label="Related projects">
-      <a href="https://favstats.github.io/campaigntrackernl/">AI Explorer</a>
-      <a href="https://favstats.github.io/nl25/">Targeting Tracker</a>
-      <a href="https://github.com/favstats/reclamer">Fabio Votta (@favstats)</a>
+      <a href="https://favstats.github.io/campaigntrackernl/"><svg class="ic" aria-hidden="true"><use href="#i-binoculars"/></svg> AI Explorer</a>
+      <a href="https://favstats.github.io/nl25/"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Targeting Tracker</a>
+      <a href="https://github.com/favstats/reclamer"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg> Fabio Votta (@favstats)</a>
     </nav>
   </div>
 </header>
 
-<main>
-  <div class="wrap intro">
-    <h1>Political Ad Spend Tracker</h1>
-    <p>This dashboard tracks political advertising in the Netherlands from the 2025 parliamentary elections onwards, including the 2026 municipal and 2027 provincial elections. After new <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R0900">EU transparency rules</a>, <a href="https://about.fb.com/news/2024/10/an-update-on-eu-political-ads/">Meta</a> and <a href="https://blog.google/around-the-globe/google-europe/an-update-on-eu-political-content-policy/">Google</a> banned political ads, and attention shifted back to traditional media. <a href="#background">Read the background</a></p>
-  </div>
+<main class="wrap">
+  <h1><svg class="ic" viewBox="0 0 36 36" aria-hidden="true"><path fill="#eee" d="M0 14h36v8H0z"/><path fill="#ae1f28" d="M32 5H4a4 4 0 0 0-4 4v5h36V9a4 4 0 0 0-4-4"/><path fill="#20478b" d="M4 31h28a4 4 0 0 0 4-4v-5H0v5a4 4 0 0 0 4 4"/></svg> Political Ad Spend Tracker</h1>
+  <p>This dashboard tracks political advertising spending across three major data sources in the Netherlands leading up to the <strong>2025 parliamentary elections and beyond</strong> (including the <strong>2026 municipal elections</strong>). Following new <strong><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R0900">EU transparency regulations</a></strong> and subsequent <strong>political ad bans by <a href="https://about.fb.com/news/2024/10/an-update-on-eu-political-ads/">Meta</a> and <a href="https://blog.google/around-the-globe/google-europe/an-update-on-eu-political-content-policy/">Google</a></strong>, attention in the Dutch political advertising landscape has shifted again toward traditional media channels which now have to provide increased public transparency.</p>
+  <p><em>For social media advertising data (Meta/Google) up until the ban, see the <strong><a href="https://trends.whotargets.me/dashboard/countries/NL/explorations/ad-spending?report_id=3b31b54d-6db3-4b9c-8267-642a5c3ecda1">Who Targets Me Dashboard</a></strong>.</em></p>
+  <hr>
+  <p><strong>Last Updated:</strong> <span id="updated"></span></p>
+  <details class="fold big" id="background">
+    <summary><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Background: Political Advertising in the Age of EU Transparency Regulations</span></summary>
+    <div><p>Since 10 October 2025, EU rules require political ads to be clearly labelled, to disclose who paid for them and how they were targeted, and not to use sensitive personal data such as ethnicity or religion for targeting without explicit consent.</p>
+        <p>The rules had an unexpected consequence. Rather than comply, Meta (Facebook and Instagram) and Google banned political advertising across the EU, just before the 2025 parliamentary elections. As <a href="https://www.techpolicy.press/meta-and-googles-ad-ban-upends-political-campaigning-in-europe/">Sam Jeffers wrote in Tech Policy Press</a>, this is a lose-lose situation that gives platform algorithms more power.</p>
+        <p>In response, Dutch media companies launched politiekereclame.nl. The available datasets still differ a lot in scope and detail, which is why this dashboard brings three of them together. For Meta and Google ads up to the ban, see the <a href="https://trends.whotargets.me/dashboard/countries/NL/explorations/ad-spending?report_id=3b31b54d-6db3-4b9c-8267-642a5c3ecda1">Who Targets Me dashboard</a>.</p>
+        <p>Local branches are grouped with their national party. GroenLinks-PvdA became PRO in 2026, so both names are counted together. The data is collected with <a href="https://github.com/favstats/reclamer">reclamer</a>, an open-source R package.</p></div>
+  </details>
 
-  <div class="wrap">
-    <fieldset class="sources">
-      <legend>Choose a source. They overlap, so their totals can’t be added up.</legend>
-      <div id="sources"></div>
-    </fieldset>
-  </div>
+  <section aria-labelledby="h-src">
+    <h2 id="h-src">Total Spending by Source</h2>
+    <div class="cards">
+      <div>
+        <button type="button" class="card" data-src="pr">
+          <img src="img/politiekereclame.png" alt="" width="80" height="80">
+          <span><span class="card-t">politiekereclame.nl</span><span class="card-v" data-total="pr">&nbsp;</span></span>
+        </button>
+        <details class="fold">
+          <summary>About this source</summary>
+          <div><p><a href="https://politiekereclame.nl">politiekereclame.nl</a> is the central platform of five Dutch media associations (Audify, MMA, NDP Nieuwsmedia, Outreach and Screenforce). Advertisers declare a campaign once for all participating media: TV, radio, newspapers, magazines, outdoor and online.</p>
+          <p>It seems to be the most comprehensive collection for the Netherlands, but advertisers fill in the forms themselves. We show the total value of each campaign, including costs before publication such as design.</p></div>
+        </details>
+      </div>
+      <div>
+        <button type="button" class="card" data-src="ster">
+          <img src="img/ster.png" alt="" width="80" height="80">
+          <span><span class="card-t">Ster Transparency</span><span class="card-v" data-total="ster">&nbsp;</span></span>
+        </button>
+        <details class="fold">
+          <summary>About this source</summary>
+          <div><p><a href="https://ster.nl/politiek">Ster</a> sells advertising for the Dutch public broadcaster NPO. It publishes a PDF statement for every political advertiser, with the total campaign budget per channel and the part paid to Ster.</p>
+          <p>When a newer version of a statement covers the same period, we only count the newest one.</p></div>
+        </details>
+      </div>
+      <div>
+        <button type="button" class="card" data-src="dpg">
+          <img src="img/dpg.svg" alt="" width="80" height="80">
+          <span><span class="card-t">DPG Media</span><span class="card-v" data-total="dpg">&nbsp;</span></span>
+        </button>
+        <details class="fold">
+          <summary>About this source</summary>
+          <div><p><a href="https://privacy.dpgmedia.nl/nl/political-ads">DPG Media</a> publishes newspapers, magazines and websites. It lists every ad separately, with a price bracket instead of an amount: under €1,000, €1,001 to €10,000, or over €10,000.</p>
+          <p>Our totals use the middle of each bracket, and €10,001 for the highest one, so they are estimates. DPG removes ads after a year; we keep them. Ads first published between 9 November and 23 December 2025 are missing: 59 ads, worth about €203,000.</p></div>
+        </details>
+      </div>
+    </div>
+    <p class="note-box"><strong>Note:</strong> The three sources overlap, so their totals can’t be added up. Click a card to explore that source.</p>
+  </section>
 
-  <section id="filters" aria-label="Filters and totals">
-    <div class="wrap">
+  <section aria-labelledby="h-theme">
+    <h2 id="h-theme">Spending by Election Theme</h2>
+    <div class="cards themes" id="themes"></div>
+    <p class="note-box"><strong>Note:</strong> These amounts are from <strong>politiekereclame.nl</strong> only. Click a theme to filter the data below.</p>
+  </section>
+
+  <fieldset class="tabs" id="data"><legend class="vh">Source</legend><label class="tab"><input type="radio" name="source" value="pr"><svg class="ic" aria-hidden="true"><use href="#i-pie"/></svg><span>politiekereclame.nl Data</span></label><label class="tab"><input type="radio" name="source" value="ster"><svg class="ic" aria-hidden="true"><use href="#i-bar"/></svg><span>Ster Transparency Data</span></label><label class="tab"><input type="radio" name="source" value="dpg"><svg class="ic" aria-hidden="true"><use href="#i-line"/></svg><span>DPG Media Data</span></label></fieldset>
+  <div class="pane">
+    <section id="filters" class="filters" aria-label="Filters and totals">
       <p class="sentence" id="sentence" hidden></p>
       <p class="loading" id="loading">Loading the declarations…</p>
       <p class="subline" id="subline"></p>
@@ -57,21 +102,19 @@
         <button class="quiet" id="copy" type="button">Copy link to this view</button>
       </div>
       <p class="flagline" id="flagline" hidden></p>
-    </div>
-  </section>
+    </section>
 
-  <div class="wrap panels">
-    <section class="panel wide" aria-labelledby="h-time">
+    <section aria-labelledby="h-time">
       <div class="panel-head">
-        <h2 id="h-time"></h2>
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-line"/></svg> <span id="h-time"></span></h3>
         <p id="time-help">Drag across the chart to pick a period.</p>
       </div>
       <div class="time" id="time"></div>
     </section>
 
-    <section class="panel" aria-labelledby="h-who">
+    <section aria-labelledby="h-who">
       <div class="panel-head">
-        <h2 id="h-who">Who is paying</h2>
+        <h3 id="h-who"><svg class="ic" aria-hidden="true"><use href="#i-pie"/></svg> <span id="who-title"></span></h3>
         <div class="switch" role="group" aria-label="Group by">
           <button type="button" data-view="party">By party</button>
           <button type="button" data-view="adv">By advertiser</button>
@@ -81,55 +124,27 @@
       <button class="quiet more" id="who-more" type="button" hidden></button>
     </section>
 
-    <section class="panel" aria-labelledby="h-ch">
-      <div class="panel-head"><h2 id="h-ch">Where the ads run</h2></div>
-      <div class="key" id="ch-key" hidden><span><i class="k1"></i>Paid to Ster</span><span><i class="k2"></i>Rest of the campaign budget</span></div>
+    <section aria-labelledby="h-ch">
+      <h3 id="h-ch"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Spending by Media Channel</h3>
+      <div class="key" id="ch-key" hidden><span><i></i>Paid to Ster</span><span><i class="k2"></i>Rest of the campaign budget</span></div>
       <div class="bars" id="channels"></div>
-      <p class="note" id="ch-note"></p>
+      <p class="note-box"><strong>Important:</strong> <span id="ch-note"></span></p>
+    </section>
+
+    <section aria-labelledby="h-list">
+      <div class="panel-head">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-barfill"/></svg> <span id="h-list"></span></h3>
+        <button class="quiet" id="csv" type="button">Download as CSV</button>
+      </div>
+      <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+      <p class="empty" id="empty" hidden>No declarations match these filters. Remove one, or <button type="button" class="link" id="empty-clear">clear all filters</button>.</p>
+      <button class="more-rows" id="more" type="button" hidden></button>
     </section>
   </div>
-
-  <section class="wrap list" aria-labelledby="h-list">
-    <div class="panel-head">
-      <h2 id="h-list"></h2>
-      <button class="quiet" id="csv" type="button">Download as CSV</button>
-    </div>
-    <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
-    <p class="empty" id="empty" hidden>No declarations match these filters. Remove one, or <button type="button" class="link" id="empty-clear">clear all filters</button>.</p>
-    <button class="more-rows" id="more" type="button" hidden></button>
-  </section>
-
-  <section class="about" id="about" aria-labelledby="h-about">
-    <div class="wrap about-in">
-      <h2 id="h-about">About the sources</h2>
-      <div class="cols">
-        <article>
-          <h3>politiekereclame.nl</h3>
-          <p><a href="https://politiekereclame.nl">politiekereclame.nl</a> is the central platform of five Dutch media associations (Audify, MMA, NDP Nieuwsmedia, Outreach and Screenforce). Advertisers declare a campaign once for all participating media: TV, radio, newspapers, magazines, outdoor and online.</p>
-          <p>It seems to be the most comprehensive collection for the Netherlands, but advertisers fill in the forms themselves. We show the total value of each campaign, including costs before publication such as design.</p>
-        </article>
-        <article>
-          <h3>Ster</h3>
-          <p><a href="https://ster.nl/politiek">Ster</a> sells advertising for the Dutch public broadcaster NPO. It publishes a PDF statement for every political advertiser, with the total campaign budget per channel and the part paid to Ster.</p>
-          <p>When a newer version of a statement covers the same period, we only count the newest one.</p>
-        </article>
-        <article>
-          <h3>DPG Media</h3>
-          <p><a href="https://privacy.dpgmedia.nl/nl/political-ads">DPG Media</a> publishes newspapers, magazines and websites. It lists every ad separately, with a price bracket instead of an amount: under €1,000, €1,001 to €10,000, or over €10,000.</p>
-          <p>Our totals use the middle of each bracket, and €10,001 for the highest one, so they are estimates. DPG removes ads after a year; we keep them. Ads first published between 9 November and 23 December 2025 are missing: 59 ads, worth about €203,000.</p>
-        </article>
-      </div>
-
-      <h2 id="background">Background</h2>
-      <div class="prose">
-        <p>Since 10 October 2025, EU rules require political ads to be clearly labelled, to disclose who paid for them and how they were targeted, and not to use sensitive personal data such as ethnicity or religion for targeting without explicit consent.</p>
-        <p>The rules had an unexpected consequence. Rather than comply, Meta (Facebook and Instagram) and Google banned political advertising across the EU, just before the 2025 parliamentary elections. As <a href="https://www.techpolicy.press/meta-and-googles-ad-ban-upends-political-campaigning-in-europe/">Sam Jeffers wrote in Tech Policy Press</a>, this is a lose-lose situation that gives platform algorithms more power.</p>
-        <p>In response, Dutch media companies launched politiekereclame.nl. The available datasets still differ a lot in scope and detail, which is why this dashboard brings three of them together. For Meta and Google ads up to the ban, see the <a href="https://trends.whotargets.me/dashboard/countries/NL/explorations/ad-spending?report_id=3b31b54d-6db3-4b9c-8267-642a5c3ecda1">Who Targets Me dashboard</a>.</p>
-        <p>Local branches are grouped with their national party. GroenLinks-PvdA became PRO in 2026, so both names are counted together. The data is collected with <a href="https://github.com/favstats/reclamer">reclamer</a>, an open-source R package.</p>
-      </div>
-    </div>
-  </section>
 </main>
+
+<footer><a href="https://github.com/favstats/reclamer">Political Ad Spend Tracker by Fabio Votta (@favstats)</a></footer>
+<a class="top" id="top" href="#" aria-label="Back to top">↑</a>
 
 <div class="dock" id="dock" aria-hidden="true" inert>
   <div class="wrap dock-in"><strong id="dock-total"></strong><div class="chips" id="chips"></div><button class="quiet" type="button" id="dock-clear">Clear filters</button></div>

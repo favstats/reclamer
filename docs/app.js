@@ -26,6 +26,23 @@
     ster: { tv: 'TV', radio: 'Radio', display: 'Online display', video: 'Online video' },
     dpg: { print: 'Print', digital: 'Digital' },
   };
+  // Party, theme and channel colours. A colour always belongs to the same name.
+  const GREY = '#64748b';
+  const COLORS = {
+    VVD: '#e85a0f', D66: '#01ac48', PRO: '#e10600', CDA: '#007c5e', PVV: '#154273', SP: '#f00000', FvD: '#8b1a1a',
+    CU: '#00a7eb', SGP: '#006e98', 'CU-SGP': 'linear-gradient(90deg, #00a7eb 50%, #006e98 50%)', PvdD: '#006b2c', JA21: '#12487c', Volt: '#52267d',
+    DENK: '#00bcb3', BBB: '#93bf1f', '50PLUS': '#672c7a', NSC: '#0a3d8f', BIJ1: '#fff200',
+  };
+  const THEMES = {
+    gr26: ['Gemeenteraadsverkiezingen 2026', '#3b82f6'], tk25: ['Tweede Kamerverkiezingen 2025', '#e85a0f'],
+    ps27: ['Provinciale Statenverkiezingen 2027', '#0d8a7f'], gen: ['Algemeen - beleid en maatschappelijke thema’s', GREY],
+  };
+  const CH_COLORS = {
+    pr: { outdoor: '#5b8db8', local: '#7b9e87', online: '#b8936f', daily: '#9b87a8', radio: '#a88787', tv: '#87a6a8', mag: '#8ba887', other: '#a89b87' },
+    ster: { tv: '#5b8db8', video: '#7b9e87', radio: '#b8936f', display: '#c8936f' },
+    dpg: { print: '#5b8db8', digital: '#7b9e87' },
+  };
+  const colorOf = (kind, key) => (kind === 'el' ? THEMES[key][1] : kind === 'ch' ? CH_COLORS[state.src][key] : COLORS[kind === 'adv' ? advParty.get(key) : key]) || GREY;
   const VOTES = [['2025-10-29', 'Parliament'], ['2026-03-18', 'Municipal'], ['2027-03-17', 'Provincial']];
   const PRESETS = [
     ['Run-up to the 2025 parliamentary elections', '2025-10-01', '2025-10-29'],
@@ -55,7 +72,8 @@
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim();
   const andList = (a) => (a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a.at(-1));
   const plural = (n, [one, many]) => `${int.format(n)} ${n === 1 ? one : many}`;
-  const ballot = '<svg class="ballot" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5"/><path pathLength="100" d="M4.6 10.4C6.6 8 8.4 5.6 10.4 4.2 9 7.6 7 11 5.6 14.4 8.8 11 12 7.4 15.2 5 13 9 10.4 13 8.4 17 11.6 14 14.8 10.4 18 8.2 16.4 11.2 14.6 14 13.2 17.6"/></svg>';
+  const mark = (color) => `<span class="mark${color === COLORS.BIJ1 || color === COLORS.BBB ? ' light' : ''}" style="--c:${color}" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5.5 10.4 3 3 6-6.6"/></svg></span>`;
+  const dot = (color) => `<span class="dot" style="--c:${color}" aria-hidden="true"></span>`;
   const now = new Date();
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const monday = (d) => d - ((d + 3) % 7); // day 0 was a Thursday
@@ -65,6 +83,7 @@
   let rows = [];
   let updated = {};
   let advNames = new Map();
+  const advParty = new Map();
   const fresh = () => ({ who: new Set(), adv: new Set(), el: new Set(), ch: new Set(), from: null, to: null, q: '', skipFlags: false });
   let state = { src: 'pr', view: 'party', sort: 'total', desc: true, ...fresh() };
   let shown = PAGE;
@@ -191,20 +210,26 @@
     $('live').textContent = `${plural(list.length, SOURCES[state.src].unit)}, ${euro(total)}`;
   }
 
+  function setSource(src) {
+    if (src === state.src) return;
+    state.src = src;
+    state.ch = new Set([...state.ch].filter((c) => c in CHANNELS[src]));
+    lastTotal = null;
+  }
   function renderSources() {
-    const box = $('sources');
+    const box = $('themes');
     if (!box.children.length) {
-      box.innerHTML = Object.entries(SOURCES).map(([k, s]) => {
-        const all = rows.filter((r) => r.s === k);
-        return `<label class="source"><input type="radio" name="source" value="${k}"><b>${s.name.replace('reclame', '<wbr>reclame')}</b><span>${k === 'dpg' ? '<span class="cnt">about </span>' : ''}${euro(sum(all))}<span class="cnt"> in ${plural(all.length, s.unit)}</span></span></label>`;
-      }).join('');
-      box.addEventListener('change', (e) => update(() => {
-        state.src = e.target.value;
-        state.ch = new Set([...state.ch].filter((c) => c in CHANNELS[state.src]));
-        lastTotal = null;
-      }));
+      for (const k of Object.keys(SOURCES)) document.querySelector(`[data-total="${k}"]`).textContent = euro(sum(rows.filter((r) => r.s === k)));
+      const pr = rows.filter((r) => r.s === 'pr');
+      const groups = group(pr, (r) => r.e);
+      const media = (k) => pr.reduce((t, r) => t + (r.e === k ? r.m || 0 : 0), 0);
+      box.innerHTML = [...groups].sort((a, b) => b[1].t - a[1].t).map(([k, g]) =>
+        `<button type="button" class="card" data-el="${k}" style="--c:${THEMES[k][1]}"><span><span class="card-t">${THEMES[k][0]}</span><span class="card-v">${euro(g.t)}</span><span class="card-s">${plural(g.n, SOURCES.pr.unit)} | Media spend: ${euro(media(k))}</span></span></button>`).join('');
+      $('updated').textContent = date(day(Object.values(updated).sort().at(-1).slice(0, 10)));
     }
-    box.querySelector(`[value="${state.src}"]`).checked = true;
+    document.querySelector(`.tabs [value="${state.src}"]`).checked = true;
+    for (const c of document.querySelectorAll('.card[data-src]')) c.setAttribute('aria-pressed', String(c.dataset.src === state.src));
+    for (const c of box.children) c.setAttribute('aria-pressed', String(state.src === 'pr' && state.el.has(c.dataset.el)));
   }
 
   function renderSentence(list, total) {
@@ -224,7 +249,9 @@
     countTo($('s-total'), total);
     const words = { who: whoText(), el: elText(), ch: chText(), time: timeText() };
     const on = { who: state.who.size + state.adv.size, el: state.el.size, ch: state.ch.size, time: state.from != null || state.to != null };
-    for (const b of el.querySelectorAll('.token')) { b.textContent = words[b.dataset.pop]; b.classList.toggle('on', !!on[b.dataset.pop]); }
+    for (const b of el.querySelectorAll('.token')) { b.innerHTML = esc(words[b.dataset.pop]); b.classList.toggle('on', !!on[b.dataset.pop]); }
+    const picked = [...[...state.who].map((k) => ['who', k]), ...[...state.adv].map((k) => ['adv', k])];
+    if (picked.length) el.querySelector('[data-pop="who"]').insertAdjacentHTML('afterbegin', picked.slice(0, 6).map(([kind, k]) => dot(colorOf(kind, k))).join(''));
 
     const part = list.reduce((t, r) => t + (r.m || 0), 0);
     const parts = [];
@@ -246,7 +273,7 @@
 
   function renderDock(list, total) {
     $('dock-total').textContent = euro(total);
-    const chip = (kind, key, label) => `<button type="button" class="chip" data-kind="${kind}" data-key="${esc(key)}" aria-label="Remove filter ${esc(label)}">${esc(label)}</button>`;
+    const chip = (kind, key, label) => `<button type="button" class="chip" data-kind="${kind}" data-key="${esc(key)}" aria-label="Remove filter ${esc(label)}">${/^(who|adv|el|ch)$/.test(kind) ? dot(colorOf(kind, key)) : ''}${esc(label)}</button>`;
     $('chips').innerHTML = [
       ...[...state.who].map((k) => chip('who', k, WHO[k])),
       ...[...state.adv].map((k) => chip('adv', k, advNames.get(k))),
@@ -266,9 +293,9 @@
     $('dock').setAttribute('aria-hidden', String(!show));
   }
 
-  function barRow({ key, name, value, max, on, dim, bars, title }) {
+  function barRow({ key, name, value, max, on, dim, bars, title, color }) {
     const w = (v) => `${max ? Math.max(0, (v / max) * 100) : 0}%`;
-    return `<button type="button" class="row${on ? ' on' : ''}${dim ? ' dim' : ''}" data-key="${esc(key)}" aria-pressed="${on}" title="${esc(title)}">${ballot}<span class="nm">${esc(name)}</span><span class="track">${bars.map(([v, c]) => `<i class="${c}" style="width:${w(v)}"></i>`).join('')}</span><span class="val">${euro(value)}</span></button>`;
+    return `<button type="button" class="row${on ? ' on' : ''}${dim ? ' dim' : ''}" data-key="${esc(key)}" aria-pressed="${on}" title="${esc(title)}" style="--c:${color}">${mark(color)}<span class="nm">${esc(name)}</span><span class="track">${bars.map(([v, c]) => `<i class="${c}" style="width:${w(v)}"></i>`).join('')}</span><span class="val">${euro(value)}</span></button>`;
   }
   // Redraw the rows but keep keyboard focus, and let bars grow from where they were.
   function paint(box, html) {
@@ -293,6 +320,7 @@
 
   function renderWho() {
     const byParty = state.view === 'party';
+    $('who-title').textContent = byParty ? 'Spending by Party' : 'Spending by Advertiser';
     const list = select('who');
     const groups = [...group(list, (r) => (byParty ? r.p : r.k))].sort((a, b) => b[1].t - a[1].t);
     const chosen = byParty ? state.who : state.adv;
@@ -300,7 +328,7 @@
     const top = allWho ? groups.slice(0, 200) : groups.filter(([k], i) => i < 12 || chosen.has(k));
     const max = groups[0]?.[1].t || 0;
     paint($('who'), top.map(([k, g]) => barRow({
-      key: k, name: byParty ? WHO[k] : advNames.get(k), value: g.t, max, on: chosen.has(k), dim: any && !chosen.has(k), bars: [[g.t, '']],
+      key: k, name: byParty ? WHO[k] : advNames.get(k), value: g.t, max, on: chosen.has(k), dim: any && !chosen.has(k), bars: [[g.t, '']], color: colorOf(byParty ? 'who' : 'adv', k),
       title: `${byParty ? WHO[k] : advNames.get(k)}: ${euro(g.t)} in ${plural(g.n, SOURCES[state.src].unit)}`,
     })).join('') || '<p class="note">Nobody matches these filters.</p>');
     $('who-more').hidden = groups.length <= 12;
@@ -316,13 +344,13 @@
     $('ch-key').hidden = !ster;
     paint($('channels'), data.map(([k, g]) => barRow({
       key: k, name: CHANNELS[state.src][k], value: g.t, max, on: state.ch.has(k), dim: state.ch.size > 0 && !state.ch.has(k),
-      bars: ster ? [[g.paid, 'first'], [g.t - g.paid, 'rest']] : [[g.t, '']],
+      color: colorOf('ch', k), bars: ster ? [[g.paid, 'first'], [g.t - g.paid, 'rest']] : [[g.t, '']],
       title: `${CHANNELS[state.src][k]}: ${euro(g.t)}${ster ? `, of which ${euro(g.paid)} paid to Ster` : ''}, ${plural(g.n, SOURCES[state.src].unit)}`,
     })).join('') || '<p class="note">No channels match these filters.</p>');
     const none = list.filter((r) => !r.c.length);
     $('ch-note').textContent = state.src === 'pr'
-      ? `Estimates. The platform doesn’t give amounts per channel, so we split each campaign evenly over the channels it lists.${none.length ? ` ${plural(none.length, ['campaign lists', 'campaigns list'])} no channel (${euro(sum(none))}) and ${none.length === 1 ? 'is' : 'are'} left out here.` : ''}`
-      : ster ? 'Exact amounts from the statements. They are provisional until a campaign ends.' : 'Estimates, based on DPG’s price brackets.';
+      ? `These are estimates. The platform doesn’t give amounts per channel, so we split each campaign evenly over the channels it lists.${none.length ? ` ${plural(none.length, ['campaign lists', 'campaigns list'])} no channel (${euro(sum(none))}) and ${none.length === 1 ? 'is' : 'are'} left out here.` : ''}`
+      : ster ? 'These are the exact amounts from the statements. They are provisional until a campaign ends.' : 'These are estimates, based on DPG’s price brackets.';
   }
 
   // --- timeline ------------------------------------------------------------
@@ -463,32 +491,48 @@
   }
 
   // --- table ---------------------------------------------------------------
-  const BRACKET = (t) => (t < 1000 ? 'Under €1,000' : t < 10001 ? '€1,001 to €10,000' : 'Over €10,000');
-  const COLS = {
+  const BRACKET = (t) => (t < 1000 ? 'Under €1,000' : t < 10001 ? '€1,001–10,000' : 'Over €10,000');
+  const share = (r) => (r.t ? r.m / r.t : 0);
+  const ALL_COLS = {
     who: { label: 'Advertiser', get: (r) => norm(r.a), first: false },
-    election: { label: 'Election or topic', get: (r) => Object.keys(ELECTIONS).indexOf(r.e), first: false },
-    start: { label: 'Period', get: (r) => r.a0, first: true },
-    channels: { label: 'Channels' },
-    total: { label: 'Total', get: (r) => r.t, first: true, num: true },
+    total: { label: 'Total Spending', get: (r) => r.t, first: true, num: true },
+    paid: { label: 'Ster Spending', get: (r) => r.m, first: true, num: true, only: 'ster' },
+    share: { label: '% on Ster', get: share, first: true, num: true, only: 'ster' },
+    channels: { label: 'Channels', not: 'ster' },
+    start: { label: 'Time', get: (r) => r.a0, first: true },
+    election: { label: 'Theme', get: (r) => Object.keys(ELECTIONS).indexOf(r.e), first: false },
+    link: { label: 'Details', not: 'dpg' },
   };
+  const cols = () => Object.entries(ALL_COLS).filter(([, c]) => (!c.only || c.only === state.src) && c.not !== state.src);
   function sorted(list) {
-    const { get } = COLS[state.sort];
+    const { get } = ALL_COLS[cols().some(([k]) => k === state.sort) ? state.sort : 'total'];
     const dir = state.desc ? -1 : 1;
     return [...list].sort((a, b) => { const x = get(a); const y = get(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || b.t - a.t; });
   }
   function renderTable(list) {
     const unit = SOURCES[state.src].unit;
-    $('h-list').textContent = list.length === 1 ? `The ${unit[0]}` : `All ${plural(list.length, unit)}`;
+    $('h-list').textContent = `Campaign Spending by Advertiser (${plural(list.length, unit)})`;
     const thead = document.querySelector('#table thead');
     const focus = thead.contains(document.activeElement) ? document.activeElement.dataset.sort : null;
-    thead.innerHTML = '<tr>' + Object.entries(COLS).map(([k, c]) =>
+    thead.innerHTML = '<tr>' + cols().map(([k, c]) =>
       `<th scope="col"${c.num ? ' class="num"' : ''}${state.sort === k ? ` aria-sort="${state.desc ? 'descending' : 'ascending'}"` : ''}>${c.get ? `<button type="button" data-sort="${k}">${c.label}</button>` : `<span>${c.label}</span>`}</th>`).join('') + '</tr>';
     if (focus) thead.querySelector(`[data-sort="${focus}"]`)?.focus({ preventScroll: true });
     const names = CHANNELS[state.src];
-    document.querySelector('#table tbody').innerHTML = sorted(list).slice(0, shown).map((r) => `<tr>
-      <td><span class="a-name">${esc(r.a)}</span>${r.n ? `<span class="sub">${r.u ? `<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a>` : esc(r.n)}</span>` : ''}${r.f ? `<span class="warn">${esc(r.f)}</span>` : ''}</td>
-      <td class="when">${ELECTIONS[r.e].name}</td><td class="when">${range(r.a0, r.b)}</td><td>${r.c.map((c) => names[c]).join(', ') || 'Not stated'}</td>
-      <td class="num">${r.s === 'dpg' ? BRACKET(r.t) : euro(r.t)}</td></tr>`).join('');
+    const max = list.reduce((m, r) => Math.max(m, r.t), 0);
+    const maxPaid = list.reduce((m, r) => Math.max(m, r.m || 0), 0);
+    const bar = (v, top, text) => `<span class="cell-bar"><span>${text}</span><span class="track"><i style="width:${top ? (v / top) * 100 : 0}%"></i></span></span>`;
+    const perChannel = (r) => `<details class="split"><summary>Per channel</summary><dl>${r.c.map((c) => `<dt>${dot(CH_COLORS.ster[c])} ${names[c]}</dt><dd>${euro(r.x[c][0])}, of which ${euro(r.x[c][1])} paid to Ster</dd>`).join('')}</dl></details>`;
+    const CELLS = {
+      who: (r) => `<td class="c-who"><span class="a-name">${dot(COLORS[r.p] || GREY)}<span>${esc(r.a)}</span></span>${r.n ? `<span class="sub">${esc(r.n)}</span>` : ''}${r.x ? perChannel(r) : ''}${r.f ? `<span class="warn">${esc(r.f)}</span>` : ''}</td>`,
+      total: (r) => `<td class="c-num">${bar(r.t, max, r.s === 'dpg' ? BRACKET(r.t) : euro(r.t))}</td>`,
+      paid: (r) => `<td class="c-num2">${bar(r.m || 0, maxPaid, euro(r.m || 0))}</td>`,
+      share: (r) => `<td class="c-share">${(share(r) * 100).toFixed(1).replace('.0', '')}%</td>`,
+      channels: (r) => `<td class="c-small">${r.c.map((c) => names[c]).join(', ') || 'Not stated'}</td>`,
+      start: (r) => `<td class="c-small when">${range(r.a0, r.b)}</td>`,
+      election: (r) => `<td class="c-small">${ELECTIONS[r.e].name}</td>`,
+      link: (r) => `<td class="c-small c-link">${r.u ? `<a href="${esc(r.u)}" target="_blank" rel="noopener" aria-label="View the declaration of ${esc(r.a)}">View →</a>` : ''}</td>`,
+    };
+    document.querySelector('#table tbody').innerHTML = sorted(list).slice(0, shown).map((r) => `<tr style="--c:${COLORS[r.p] || '#94a3b8'}">${cols().map(([k]) => CELLS[k](r)).join('')}</tr>`).join('');
     document.querySelector('.table-wrap').hidden = !list.length;
     $('empty').hidden = !!list.length;
     const left = list.length - shown;
@@ -516,7 +560,7 @@
   const TITLES = { who: 'Advertisers', el: 'Elections and topics', ch: 'Channels', time: 'Period' };
 
   function option(kind, key, name, g, on) {
-    return `<label class="opt${g || on ? '' : ' none'}"><input type="checkbox" data-kind="${kind}" value="${esc(key)}"${on ? ' checked' : ''}>${ballot}<span>${esc(name)}</span><em>${g ? euro(g.t) : 'none'}</em></label>`;
+    return `<label class="opt${g || on ? '' : ' none'}"><input type="checkbox" data-kind="${kind}" value="${esc(key)}"${on ? ' checked' : ''}>${mark(colorOf(kind, key))}<span>${esc(name)}</span><em>${g ? euro(g.t) : 'none'}</em></label>`;
   }
   function options(kind, find = '') {
     if (kind === 'el') { const g = group(select('el'), (r) => r.e); return Object.entries(ELECTIONS).map(([k, e]) => option('el', k, e.long, g.get(k), state.el.has(k))).join(''); }
@@ -621,13 +665,25 @@
     $('clear').onclick = () => { clearAll(); $('q').focus({ preventScroll: true }); };
     $('dock-clear').onclick = clearAll;
     $('empty-clear').onclick = clearAll;
+    document.querySelector('.tabs').addEventListener('change', (e) => update(() => setSource(e.target.value)));
+    const go = () => $('data').scrollIntoView({ block: 'start' });
+    for (const c of document.querySelectorAll('.card[data-src]')) c.onclick = () => { update(() => setSource(c.dataset.src)); go(); };
+    $('themes').addEventListener('click', (e) => {
+      const c = e.target.closest('.card');
+      if (!c) return;
+      const off = state.src === 'pr' && state.el.has(c.dataset.el);
+      update(() => { setSource('pr'); state.el = new Set(off ? [] : [c.dataset.el]); });
+      if (!off) go();
+    });
+    addEventListener('scroll', () => $('top').classList.toggle('show', scrollY > 600), { passive: true });
+    $('top').onclick = (e) => { e.preventDefault(); scrollTo({ top: 0 }); };
     $('who').addEventListener('click', (e) => { const r = e.target.closest('.row'); if (r) update(() => toggle(state.view === 'party' ? state.who : state.adv, r.dataset.key)); });
     $('channels').addEventListener('click', (e) => { const r = e.target.closest('.row'); if (r) update(() => toggle(state.ch, r.dataset.key)); });
     $('who-more').onclick = () => { allWho = !allWho; renderWho(); };
     document.querySelector('.switch').addEventListener('click', (e) => { const v = e.target.dataset.view; if (v) update(() => { state.view = v; allWho = false; }, { keepRows: true }); });
     document.querySelector('#table thead').addEventListener('click', (e) => {
       const k = e.target.dataset.sort;
-      if (k) update(() => { state.desc = state.sort === k ? !state.desc : COLS[k].first; state.sort = k; });
+      if (k) update(() => { state.desc = state.sort === k ? !state.desc : ALL_COLS[k].first; state.sort = k; });
     });
     $('more').onclick = () => { shown += 100; renderTable(select()); };
     $('csv').onclick = downloadCsv;
@@ -666,7 +722,7 @@
         r.a0 = day(r.d0);
         r.b = r.d1 ? day(r.d1) : r.a0;
         r.hay = norm(`${r.a} ${r.n || ''} ${WHO[r.p]}`);
-        if (!advNames.has(r.k)) advNames.set(r.k, r.a);
+        if (!advNames.has(r.k)) { advNames.set(r.k, r.a); advParty.set(r.k, r.p); }
       }
       readUrl();
       bind();

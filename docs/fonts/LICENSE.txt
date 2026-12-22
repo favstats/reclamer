@@ -1,4 +1,0 @@
-plex-sans.woff2 is a Latin subset of IBM Plex Sans.
-Copyright 2017 IBM Corp. with Reserved Font Name "Plex".
-Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
-Source: https://github.com/IBM/plex
