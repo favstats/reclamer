@@ -6,14 +6,14 @@
 #'
 #' @param source Character string: "politiekereclame" or "dpgmedia". Default: "politiekereclame".
 #' @param query Character string for free-text search. Use \code{NULL} to omit.
-#' @param theme Character string to filter by theme. Use \code{NULL} to omit.
+#' @param theme Character string to filter by theme: a label or a theme id. Use \code{NULL} to omit.
 #' @param country_code Character string for country code (DPG Media only). Default: "NL".
 #' @param period Character string for time period (DPG Media only). Options: "PAST_7_DAYS",
 #'   "PAST_30_DAYS", "PAST_YEAR", or \code{NULL} to get all available data. Default: \code{NULL}.
 #' @param channel Character string for channel type (DPG Media only). Options: "PRINT", "DIGITAL",
 #'   or \code{NULL} for all channels. Default: \code{NULL}.
 #' @param page Integer page number (>= 1). Ignored when \code{all = TRUE}.
-#' @param limit Integer number of results per page (1-1000).
+#' @param limit Deprecated. PolitiekeReclame.nl now always returns 25 results per page.
 #' @param all Logical. If \code{TRUE}, automatically fetches all pages.
 #' @param max_pages Integer maximum pages to fetch when \code{all = TRUE}.
 #' @param sleep Numeric seconds to pause between requests during auto-pagination.
@@ -63,7 +63,7 @@ fetch_ads <- function(
     page = 1L,
     limit = 25L,
     all = FALSE,
-    max_pages = 50L,
+    max_pages = 1000L,
     sleep = 0.2,
     extra_params = NULL,
     headers = NULL,
@@ -238,8 +238,16 @@ execute_pagination <- function(request_obj, query, theme, limit, extra_params, m
     all_responses[[page]] <- response$response
     all_parsed[[page]] <- response$parsed
     
-    # Check if we've reached the last page
-    if (count_items(response$parsed) < limit) {
+    # Stop on the last page. The API reports the total and its own page size.
+    n_items <- count_items(response$parsed)
+    if (n_items == 0) {
+      break
+    }
+    if (page > 1L && identical(first_id(all_parsed[[page]]), first_id(all_parsed[[page - 1L]]))) {
+      stop("The API returned the same page twice; its paging parameters may have changed.", call. = FALSE)
+    }
+    if (!is.null(response$parsed$total) &&
+        page * response$parsed$per_page >= response$parsed$total) {
       break
     }
     
@@ -249,20 +257,29 @@ execute_pagination <- function(request_obj, query, theme, limit, extra_params, m
     }
   }
   
+  if (return == "data") {
+    data <- combine_tibbles(all_parsed)
+    total <- all_parsed[[1]]$total
+    if (page < max_pages && !is.null(total) && nrow(data) != total) {
+      stop("Fetched ", nrow(data), " declarations, but the API reports ", total, ".", call. = FALSE)
+    }
+    return(data)
+  }
+
   switch(return,
     "response" = all_responses,
-    "list" = all_parsed,
-    "data" = combine_tibbles(all_parsed)
+    "list" = all_parsed
   )
 }
 
 # Create query parameters
 create_query_params <- function(query, theme, page, limit, extra_params) {
+  # The API switched to Dutch parameter names in 2026 and silently ignores the
+  # old English ones (page, limit, theme). Its page size is fixed at 25.
   params <- list(
     q = query,
-    page = as.integer(page),
-    limit = as.integer(limit),
-    theme = theme
+    pagina = as.integer(page),
+    thema = resolve_theme(theme)
   )
   
   # Add extra parameters if provided
@@ -272,6 +289,23 @@ create_query_params <- function(query, theme, page, limit, extra_params) {
   
   # Remove NULL values to avoid empty parameters
   params[!sapply(params, is.null)]
+}
+
+# The API filters on theme id. Accept an id or a theme label.
+resolve_theme <- function(theme) {
+  if (is.null(theme) || grepl("^[0-9]+$", theme)) {
+    return(theme)
+  }
+  first_page <- httr2::resp_body_json(
+    httr2::req_perform(build_politiekereclame_request(NULL, NULL))
+  )
+  themes <- first_page$options$themes
+  labels <- vapply(themes, function(x) x$label, character(1))
+  hit <- match(tolower(theme), tolower(labels))
+  if (is.na(hit)) {
+    stop("Unknown theme '", theme, "'. Available: ", paste(labels, collapse = "; "), call. = FALSE)
+  }
+  as.character(themes[[hit]]$id)
 }
 
 # Perform HTTP request
@@ -287,6 +321,12 @@ perform_request <- function(request_obj, query_params) {
   )
   
   list(response = response, parsed = parsed)
+}
+
+# Public id of the first item on a page, used to detect repeated pages
+first_id <- function(parsed) {
+  items <- extract_items(parsed)
+  if (length(items) == 0) NULL else items[[1]]$public_id
 }
 
 # Count items in parsed response
@@ -328,8 +368,9 @@ process_nested_fields <- function(items) {
   lapply(items, function(item) {
     for (field_name in names(item)) {
       field_value <- item[[field_name]]
-      if (is.list(field_value) && length(field_value) > 1) {
-        # Wrap in list to preserve as list column
+      if (is.list(field_value) && length(field_value) != 1) {
+        # Wrap in list to preserve as list column. An empty list needs this too:
+        # without it bind_rows() drops the whole row.
         item[[field_name]] <- list(field_value)
       }
     }
@@ -439,8 +480,9 @@ process_dpgmedia_nested_fields <- function(items) {
   lapply(items, function(item) {
     for (field_name in names(item)) {
       field_value <- item[[field_name]]
-      if (is.list(field_value) && length(field_value) > 1) {
-        # Wrap in list to preserve as list column
+      if (is.list(field_value) && length(field_value) != 1) {
+        # Wrap in list to preserve as list column. An empty list needs this too:
+        # without it bind_rows() drops the whole row.
         item[[field_name]] <- list(field_value)
       }
     }
@@ -450,3 +492,63 @@ process_dpgmedia_nested_fields <- function(items) {
 
 # Utility function for NULL coalescing
 `%||%` <- function(x, y) if (is.null(x)) y else x
+
+#' Fetch full PolitiekeReclame.nl declarations
+#'
+#' @description
+#' The list returned by \code{\link{fetch_ads}} no longer contains amounts. This
+#' function fetches the full declaration for each id, including the media spend
+#' and the total campaign value.
+#'
+#' @param public_ids Character vector of declaration ids (\code{public_id}).
+#' @param max_active Integer number of simultaneous requests. Keep this low.
+#'
+#' @return A tibble with one row per declaration. Amounts are in euros. Contact
+#'   details (street, e-mail) are left out.
+#' @examples
+#' \dontrun{
+#' ads <- fetch_ads(theme = "Tweede Kamerverkiezingen 2025", all = TRUE)
+#' fetch_statements(ads$public_id)
+#' }
+#' @export
+fetch_statements <- function(public_ids, max_active = 4L) {
+  if (length(public_ids) == 0) {
+    return(tibble::tibble())
+  }
+  base <- build_politiekereclame_request(NULL, NULL)
+  requests <- lapply(public_ids, function(id) httr2::req_url_path_append(base, id))
+  responses <- httr2::req_perform_parallel(requests, on_error = "continue", max_active = max_active,
+                                           progress = FALSE)
+  failed <- vapply(responses, inherits, logical(1), what = "error")
+  if (any(failed)) {
+    warning(sum(failed), " declaration(s) could not be fetched: ",
+            paste(utils::head(public_ids[failed], 5), collapse = ", "), call. = FALSE)
+  }
+  dplyr::bind_rows(lapply(responses[!failed], function(resp) {
+    parse_statement(httr2::resp_body_json(resp, simplifyVector = FALSE))
+  }))
+}
+
+# Flatten one declaration. Older forms (form_version 1) store each field under
+# its own dotted key; newer ones nest sponsor and period.
+parse_statement <- function(x) {
+  keys <- vapply(x$items, function(i) i$export_key %||% i$key, character(1))
+  values <- stats::setNames(lapply(x$items, function(i) i$value), keys)
+  text <- function(v) if (is.null(v) || length(v) == 0) NA_character_ else trimws(as.character(v[[1]]))
+  euros <- function(v) if (is.null(v)) NA_real_ else as.numeric(v) / 100
+
+  tibble::tibble(
+    public_id = x$public_id,
+    published_at = x$published_at,
+    version = as.integer(x$version),
+    name = text(x$name),
+    theme = text(x$theme$label),
+    sponsor = text(values[["sponsor"]]$name %||% values[["sponsor.name"]]),
+    payer = text(values[["payer"]]$name %||% values[["payer.name"]]),
+    start = text(values[["period"]]$start %||% values[["period.start"]]),
+    end = text(values[["period"]]$end %||% values[["period.end"]]),
+    media = paste(trimws(unlist(values[["media"]])), collapse = "|"),
+    media_euros = euros(values[["amounts.media_cents"]]),
+    total_euros = euros(values[["amounts.total_cents"]])
+  )
+}

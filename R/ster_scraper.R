@@ -322,7 +322,12 @@ download_ster_pdfs <- function(links_df, download_dir, verbose, last_updated = N
       filename <- sprintf("%s_v%s_%s.pdf", safe_party, version, format)
     }
 
-    file_path <- file.path(download_dir, filename)
+    # Ster gives every PDF its own media folder. Mirror it: one advertiser can
+    # have several PDFs with the same version and format, and in one shared
+    # folder the second was skipped and got the first one's figures.
+    pdf_dir <- file.path(download_dir, basename(dirname(url)))
+    dir.create(pdf_dir, showWarnings = FALSE, recursive = TRUE)
+    file_path <- file.path(pdf_dir, filename)
 
     # Check if we should force re-download based on website update
     force_redownload <- should_force_redownload(download_dir, last_updated, FALSE)  # No verbose during progress

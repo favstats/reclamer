@@ -152,3 +152,11 @@ for details.
 ------------------------------------------------------------------------
 
 **Built with ❤️ for Dutch political transparency**
+
+## Website
+
+The tracker at <https://favstats.github.io/reclamer/> is a static page in `docs/`.
+
+- `Rscript update_site.R` fetches new declarations into `archive/` and rebuilds `docs/data/ads.json`.
+- `Rscript update_dashboard.R` does the same, then commits and pushes. This is what cron runs.
+- Suspected typos in declarations are listed by hand in `archive/flags.csv`.

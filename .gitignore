@@ -7,10 +7,12 @@
 ster_pdfs/
 _site/
 _site/ster_pdfs/
-data/
+/data/
 *_files/
 debug*.R
 test*.R
 render_dashboard*.R
 dashboard*.qmd
 dashboard*.Rmd
+!tests/testthat/*.R
+!tests/testthat.R
