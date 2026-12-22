@@ -47,3 +47,8 @@ test_that("one campaign filed per buying route is counted once", {
   expect_equal(out$total, 100)
   expect_equal(out$part, 35)
 })
+test_that("Ster campaigns for the provincial elections are their own theme", {
+  x <- ster_row(1L, "2027-02-10", "2027-03-17")
+  x$subject <- "Provinciale Statenverkiezingen d.d. 17 maart 2027"
+  expect_equal(site_rows_ster(x)$election, "ps27")
+})

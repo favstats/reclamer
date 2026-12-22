@@ -42,7 +42,7 @@
     ster: { tv: '#5b8db8', video: '#7b9e87', radio: '#b8936f', display: '#c8936f' },
     dpg: { print: '#5b8db8', digital: '#7b9e87' },
   };
-  const colorOf = (kind, key) => (kind === 'el' ? THEMES[key][1] : kind === 'ch' ? CH_COLORS[state.src][key] : COLORS[kind === 'adv' ? advParty.get(key) : key]) || GREY;
+  const colorOf = (kind, key) => (kind === 'el' ? THEMES[key]?.[1] : kind === 'ch' ? CH_COLORS[state.src][key] : COLORS[kind === 'adv' ? advParty.get(key) : key]) || GREY;
   const VOTES = [['2025-10-29', 'Parliament'], ['2026-03-18', 'Municipal'], ['2027-03-17', 'Provincial']];
   const PRESETS = [
     ['Run-up to the 2025 parliamentary elections', '2025-10-01', '2025-10-29'],
@@ -97,7 +97,7 @@
     state = {
       ...state, src,
       who: pick('who', WHO), adv: new Set([...pick('advertiser')].filter((k) => advNames.has(k))),
-      el: pick('election', ELECTIONS), ch: pick('channel', CHANNELS[src]),
+      el: new Set([...pick('election', ELECTIONS)].slice(-1)), ch: pick('channel', CHANNELS[src]),
       from: okDate(p.get('from')), to: okDate(p.get('to')), q: p.get('q') || '', skipFlags: p.get('typos') === 'out',
       view: p.get('group') === 'advertiser' ? 'adv' : 'party',
     };
@@ -560,10 +560,11 @@
   const TITLES = { who: 'Advertisers', el: 'Elections and topics', ch: 'Channels', time: 'Period' };
 
   function option(kind, key, name, g, on) {
-    return `<label class="opt${g || on ? '' : ' none'}"><input type="checkbox" data-kind="${kind}" value="${esc(key)}"${on ? ' checked' : ''}>${mark(colorOf(kind, key))}<span>${esc(name)}</span><em>${g ? euro(g.t) : 'none'}</em></label>`;
+    // One election at a time: picking another replaces it instead of adding up
+    return `<label class="opt${g || on ? '' : ' none'}"><input type="${kind === 'el' ? 'radio" name="election' : 'checkbox'}" data-kind="${kind}" value="${esc(key)}"${on ? ' checked' : ''}>${mark(colorOf(kind, key))}<span>${esc(name)}</span><em>${g ? euro(g.t) : 'none'}</em></label>`;
   }
   function options(kind, find = '') {
-    if (kind === 'el') { const g = group(select('el'), (r) => r.e); return Object.entries(ELECTIONS).map(([k, e]) => option('el', k, e.long, g.get(k), state.el.has(k))).join(''); }
+    if (kind === 'el') { const all = select('el'); const g = group(all, (r) => r.e); return option('el', '', 'Every election and topic', { t: sum(all) }, !state.el.size) + Object.entries(ELECTIONS).map(([k, e]) => option('el', k, e.long, g.get(k), state.el.has(k))).join(''); }
     if (kind === 'ch') { const g = new Map(byChannel(select('ch'))); return Object.entries(CHANNELS[state.src]).filter(([k]) => rows.some((r) => r.s === state.src && r.c.includes(k))).map(([k, n]) => option('ch', k, n, g.get(k), state.ch.has(k))).join(''); }
     const list = select('who');
     const parties = group(list, (r) => r.p);
@@ -598,7 +599,8 @@
     popCount();
     pop.showPopover();
     place();
-    (pop.querySelector(matchMedia('(pointer: fine)').matches ? '#find, .opt input, .preset' : '.solid'))?.focus();
+    const fine = matchMedia('(pointer: fine)').matches;
+    (pop.querySelector(!fine ? '.solid' : kind === 'el' ? '.opt input:checked' : '#find, .opt input, .preset'))?.focus();
   }
   function popCount() { $('pop-n').textContent = plural(select().length, SOURCES[state.src].unit); pop.querySelector('[data-act="reset"]').hidden = !{ who: state.who.size + state.adv.size, el: state.el.size, ch: state.ch.size, time: +(state.from != null || state.to != null) }[pop.dataset.kind]; }
   // Placed once, on opening: the sentence re-wraps while you tick options, and
@@ -628,7 +630,11 @@
   }
   pop.addEventListener('change', (e) => {
     const { kind, date: edge } = e.target.dataset;
-    if (kind) { update(() => toggle(state[kind], e.target.value)); refreshPop(); }
+    if (kind) {
+      const { value } = e.target;
+      update(() => { if (kind === 'el') state.el = new Set(value ? [value] : []); else toggle(state[kind], value); });
+      refreshPop();
+    }
     if (edge) {
       const v = /^20\d\d-/.test(e.target.value) ? day(e.target.value) : null;
       update(() => { state[edge] = v; if (state.from != null && state.to != null && state.from > state.to) state[edge === 'from' ? 'to' : 'from'] = v; });

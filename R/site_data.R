@@ -104,7 +104,8 @@ site_rows_ster <- function(archive) {
   x <- x[!duplicated(key), ]
 
   election <- ifelse(grepl("^Tweede Kamerverkiezingen", x$subject), "tk25",
-                     ifelse(grepl("^Gemeenteraadsverkiezingen", x$subject), "gr26", "gen"))
+                     ifelse(grepl("^Gemeenteraadsverkiezingen", x$subject), "gr26",
+                            ifelse(grepl("^Provinciale Staten", x$subject), "ps27", "gen")))
   tibble::tibble(
     source = "ster", id = basename(dirname(x$url)), advertiser = x$sponsor, campaign = x$subject,
     election = election, start = x$start, end = x$end,
